@@ -1,0 +1,26 @@
+{
+    "name": "wed-1-testat-template",
+    "version": "1.0.0",
+    "description": "Testat template",
+    "main": "scripts/main.js",
+    "type": "module",
+    "scripts": {
+        "start": "http-server -c-1 -o /schere-stein-papier.html",
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "stylelint": "stylelint \"**/*.css\"",
+        "eslint": "eslint scripts/**",
+        "all": "npm run stylelint && npm run eslint  && node -e \"console.log('npm run all completed')\""
+    },
+    "author": "Michael Gfeller",
+    "license": "ISC",
+    "devDependencies": {
+        "@eslint/js": "^8.57.1",
+        "eslint": "^8.57.1",
+        "globals": "^17.13.0",
+        "http-server": "^14.1.1",
+        "prettier": "^3.9.10",
+        "prettier-eslint": "^16.4.2",
+        "stylelint": "^17.16.0",
+        "stylelint-config-standard": "^40.0.0"
+    }
+}

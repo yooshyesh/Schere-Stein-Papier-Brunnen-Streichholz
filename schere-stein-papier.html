@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schere Stein Papier</title>
+  <link rel="stylesheet" href="styles/global.css">
+  <script src="scripts/main.js" type="module"></script>
+</head>
+<body>
+<h1>Schere Stein Papier Brunnen Streichholz</h1>
+
+<!-- ===== Startseite ===== -->
+<section id="start-page" class="page">
+  <h2>Rangliste</h2>
+  <ol id="ranking-list" class="ranking">
+    <!-- wird per JavaScript befüllt -->
+  </ol>
+
+  <form id="start-form" class="start-form">
+    <label for="player-name">Dein Name</label>
+    <input id="player-name" name="playerName" type="text" required autocomplete="off">
+    <button type="submit">Spiel starten</button>
+  </form>
+</section>
+
+<!-- ===== Spielseite ===== -->
+<section id="game-page" class="page" hidden>
+  <h2><span id="player-name-display"></span>! Wähle deine Hand!</h2>
+
+  <div id="hand-buttons" class="hand-buttons">
+    <!-- Buttons für die 5 Hände werden per JavaScript erzeugt -->
+  </div>
+
+  <p id="result" class="result" aria-live="polite"></p>
+
+  <h2>Verlauf</h2>
+  <table class="history">
+    <thead>
+      <tr>
+        <th>Resultat</th>
+        <th>Spieler</th>
+        <th>Gegner</th>
+      </tr>
+    </thead>
+    <tbody id="history-body">
+      <!-- wird per JavaScript befüllt -->
+    </tbody>
+  </table>
+
+  <button id="back-button" type="button">Zurück zur Startseite</button>
+</section>
+
+</body>
+</html>
