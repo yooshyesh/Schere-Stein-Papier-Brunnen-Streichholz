@@ -24,10 +24,12 @@ const resultDisplay = document.querySelector('#result');
 const historyBody = document.querySelector('#history-body');
 const backButton = document.querySelector('#back-button');
 const rankingList = document.querySelector('#ranking-list');
+const modeSwitch = document.querySelector('#mode-switch');
+const variantSwitch = document.querySelector('#variant-switch');
 
 // ===== App-Zustand =====
 let playerName = '';
-let history = []; // Spiele der aktuellen Session, neuestes zuerst
+let gameHistory = []; // Spiele der aktuellen Session, neuestes zuerst
 
 // ===== Hilfsfunktionen =====
 function handLabel(hand) {
@@ -60,13 +62,23 @@ function showPage(page) {
 }
 
 // ===== Rendern =====
+function showRankingMessage(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    rankingList.replaceChildren(item);
+}
+
 async function renderRanking() {
-    const rankings = await gameService.getRankings();
+    let rankings;
+    try {
+        rankings = await gameService.getRankings();
+    } catch {
+        showRankingMessage('Rangliste konnte nicht geladen werden. Bist du mit dem Netz der OST (VPN) verbunden?');
+        return;
+    }
 
     if (rankings.length === 0) {
-        const item = document.createElement('li');
-        item.textContent = 'Noch keine Spiele gespielt.';
-        rankingList.replaceChildren(item);
+        showRankingMessage('Noch keine Spiele gespielt.');
         return;
     }
 
@@ -97,7 +109,7 @@ function renderResult(result) {
 }
 
 function renderHistory() {
-    const rows = history.map((entry) => {
+    const rows = gameHistory.map((entry) => {
         const row = document.createElement('tr');
         [resultText(entry.gameEval), handLabel(entry.playerHand), handLabel(entry.systemHand)].forEach((text) => {
             const cell = document.createElement('td');
@@ -123,7 +135,7 @@ function onStartGame(event) {
 
     playerName = name;
     playerNameDisplay.textContent = playerName; // textContent -> reiner Text
-    history = [];
+    gameHistory = [];
     resultDisplay.textContent = '';
     renderHandButtons();
     renderHistory();
@@ -141,11 +153,13 @@ async function onHandClick(event) {
     try {
         const result = await gameService.evaluate(playerName, button.dataset.hand);
 
-        history.unshift(result); // neuestes Spiel am Start vom array
+        gameHistory.unshift(result); // neuestes Spiel am Start vom array
         renderResult(result);
         renderHistory();
 
         await Utils.wait(WAIT_AFTER_GAME_MS); // Resultat bleibt sichtbar, Eingaben gesperrt
+    } catch {
+        resultDisplay.textContent = 'Das Spiel konnte nicht ausgewertet werden. Bitte versuche es nochmals.';
     } finally {
         setGameInputEnabled(true); // läuft immer, auch wenn evaluate einen Fehler wirft sonst für immer gesperrt
     }
@@ -157,9 +171,20 @@ async function onBackToStart() {
     await renderRanking(); // Rangliste mit den neuen Spielen aktualisieren
 }
 
-startForm.addEventListener('submit', onStartGame); //Registrierung Handler, deklarierte Funktion
+async function onModeChange(event) {
+    gameService.isOnline = event.target.value === 'server';
+    await renderRanking(); // zeigt Rangliste von neuem Modus an > Online/Offline
+}
+
+function onVariantChange(event) {
+    gameService.isExtendedMode = event.target.value === 'extended';
+}
+
+startForm.addEventListener('submit', onStartGame); // Registrierung Handler, deklarierte Funktion
 handButtons.addEventListener('click', onHandClick);
 backButton.addEventListener('click', onBackToStart);
+modeSwitch.addEventListener('change', onModeChange);
+variantSwitch.addEventListener('change', onVariantChange);
 
 // ===== Initialisierung =====
 await renderRanking();

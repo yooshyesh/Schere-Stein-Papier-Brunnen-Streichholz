@@ -9,6 +9,11 @@ h1 {
     color: blueviolet;
 }
 
+.option-group {
+    display: flex;
+    gap: 1rem;
+}
+
 .ranking {
     list-style: none; /* Rang steht schon im Text, keine doppelte Nummerierung */
     padding-left: 0;

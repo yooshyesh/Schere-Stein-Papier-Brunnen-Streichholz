@@ -1,12 +1,12 @@
 import { Utils } from '../utils/utils.js';
 import { createRankings } from './ranking.js';
+import { handsFor } from './hands.js';
 
 export class OfflineGameService {
     static DELAY_MS = 1000;
     static STORAGE_KEY = 'ssp-player-state'; // Schlüssel im localStorage
 
     constructor() {
-        this.possibleHands = Object.keys(this.#resultLookup);
         // ?? bedeutet gespeicherten Spielstand laden; falls keiner da ist, bleiben die Startdaten unten
         this.#playerState = this.#loadPlayerState() ?? this.#playerState;
     }
@@ -79,9 +79,9 @@ export class OfflineGameService {
         return createRankings(this.#playerState);
     }
 
-    #randomHand() {
-        const index = Math.floor(Math.random() * this.possibleHands.length);
-        return this.possibleHands[index];
+    #randomHand(hands) {
+        const index = Math.floor(Math.random() * hands.length);
+        return hands[index];
     }
 
     // Liest den Spielstand aus dem localStorage, gibt null zurück, wenn nichts (Gültiges) gespeichert ist
@@ -119,12 +119,13 @@ export class OfflineGameService {
         this.#savePlayerState();
     }
 
-    async evaluate(playerName, playerHand) {
-        if (!this.possibleHands.includes(playerHand)) {
+    async evaluate(playerName, playerHand, isExtendedMode) {
+        const hands = handsFor(isExtendedMode);
+        if (!hands.includes(playerHand)) {
             throw new Error(`Unbekannte Hand: ${playerHand}`);
         }
 
-        const systemHand = this.#randomHand();
+        const systemHand = this.#randomHand(hands);
         const gameEval = this.#resultLookup[playerHand][systemHand];
         this.#updatePlayerState(playerName, gameEval);
 
